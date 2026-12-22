@@ -1,0 +1,38 @@
+{
+  "model": "FacebookAI/roberta-base",
+  "cond": "B",
+  "seed": 1,
+  "smoke": false,
+  "dev_acc": 0.9412,
+  "test_rating_free_acc": 0.952675746319989,
+  "test_rated_acc": 0.9545881616035077,
+  "test_rated_scrubbed_acc": 0.9486376448481052,
+  "flip_rate": 0.005679335954565312,
+  "flips": 13,
+  "n_flip_probe": 2289,
+  "n_train": 22500,
+  "n_dev": 2500,
+  "n_test_rating_free": 21807,
+  "n_test_rated": 3193,
+  "settings": {
+    "epochs": 2,
+    "max_len": 512,
+    "lr": 2e-05,
+    "bs": 16,
+    "weight_decay": 0.0,
+    "warmup": 0,
+    "clip": 1.0,
+    "precision": "fp16"
+  },
+  "train_minutes": 18.8,
+  "eval_minutes": 2.0,
+  "gpu": "Tesla T4",
+  "peak_gpu_gb": 4.82,
+  "source": "huggingface.co/datasets/stanfordnlp/imdb (plain_text, parquet)",
+  "versions": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "numpy": "2.4.6"
+  }
+}

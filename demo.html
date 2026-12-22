@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Rating shortcut demo - Team 19</title>
+<style>
+body{font:18px/1.45 system-ui,sans-serif;max-width:1000px;margin:24px auto;padding:0 20px;color:#1b2430;background:#fff}
+h1{font-size:27px;margin:0 0 4px}p{margin:6px 0 14px;color:#4a5665}
+textarea{width:100%;height:150px;font:inherit;padding:12px;box-sizing:border-box;border:2px solid #9aa7b5;border-radius:8px}
+button{font:inherit;padding:8px 18px;border:2px solid #9aa7b5;border-radius:8px;background:#fff;color:inherit;cursor:pointer;margin:0 6px 6px 0}
+button.on{background:#1d4f91;border-color:#1d4f91;color:#fff}button:focus-visible{outline:3px solid #f0a020}
+.row{margin:14px 0}.cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{border:2px solid #d3dae2;border-radius:10px;padding:16px}
+.card h2{font-size:19px;margin:0}.card small{color:#4a5665}.ans{font-size:32px;font-weight:700;margin:10px 0 4px}
+.positive{color:#12693f}.negative{color:#a8321f}.flip{display:inline-block;background:#ffe9b8;color:#5c3d00;border-radius:6px;padding:2px 10px;font-weight:600}
+#rates{font-size:16px}</style>
+<h1>Does a written rating change the model's answer?</h1><p>Same review, only the rating at the end changes.</p>
+<textarea id="t" aria-label="Movie review">Great acting and a clever story. I loved every minute.</textarea>
+<div class="row">Add a rating: <span id="r"></span></div>
+<div class="cards"><div class="card"><h2>Model A</h2><small>trained on reviews with ratings</small><div id="A" aria-live="polite"></div></div>
+<div class="card"><h2>Model B</h2><small>same reviews, ratings deleted</small><div id="B" aria-live="polite"></div></div></div>
+<div class="row" id="x"></div><p id="rates"></p>
+<script>
+const EX=/*EXAMPLES*/null,$=i=>document.getElementById(i);let rate="",base=null,n=0,timer;
+const lab=p=>p>=.5?"positive":"negative";
+async function ask(s){const r=await fetch("/predict",{method:"POST",body:JSON.stringify({text:s})});if(!r.ok)throw Error(r.status);return r.json()}
+async function run(){const k=++n,t=$("t").value.trim();if(!t){$("A").textContent=$("B").textContent="";return}
+ try{const b=base&&base.t===t?base.p:await ask(t);if(k!==n)return;base={t,p:b};const p=rate?await ask(t+" "+rate):b;if(k!==n)return;
+ for(const c of"AB"){const l=lab(p[c]),sure=Math.round(100*(l==="positive"?p[c]:1-p[c]));
+  $(c).innerHTML=`<div class="ans ${l}">${l}</div><div>${sure}% sure</div>`+(rate&&l!==lab(b[c])?`<div class="flip">changed by "${rate}"</div>`:"")}}
+ catch(e){if(k===n)$("A").textContent=$("B").textContent="No answer: is demo.py still running?"}}
+for(const v of["","1/10","10/10"]){const b=document.createElement("button");b.textContent=v||"none";b.onclick=()=>{rate=v;mark();run()};b.dataset.v=v;$("r").append(b)}
+function mark(){for(const b of $("r").children){b.classList.toggle("on",b.dataset.v===rate);b.setAttribute("aria-pressed",b.dataset.v===rate)}}
+$("t").oninput=()=>{clearTimeout(timer);timer=setTimeout(run,400)};
+if(EX&&EX.examples&&EX.examples.length){$("x").append("Real test reviews, chosen because model A changes: ");EX.examples.forEach((e,i)=>{const b=document.createElement("button");b.textContent=i+1;b.title=e.id;b.onclick=()=>{$("t").value=e.text;rate="";mark();run()};$("x").append(b)});$("rates").textContent=EX.rates}
+mark();run();
+</script></html>

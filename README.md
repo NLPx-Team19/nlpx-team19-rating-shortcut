@@ -77,8 +77,38 @@ for s in 1 2 3; do python distilbert_pilot.py --cond A B --device mps --micro_bs
 
 Writes `results/distilbert_pilot.json` (one entry per condition and seed) and per-review
 dev predictions. The pilot ran on an Apple M1 GPU (MPS), about 3 min per run.
-The main runs (22,500 reviews, 512 tokens = 128 + 382, 2 epochs, fp16, seeds 1–3) use the
-same script with `--n_train 22500 --max_len 512 --epochs 2` on a GPU.
+The main runs use `train_main.py` with the same pipeline at full size (see below).
+
+
+## Main runs (final)
+
+```bash
+pip install -r requirements-gpu.txt
+bash run_main.sh        # one GPU with >= 6 GB, about 4.5 h on a T4; finished runs are skipped
+```
+
+`train_main.py` fine-tunes `distilbert-base-uncased` and `roberta-base` on conditions A and B with the
+full 22,500 training reviews: 512 tokens (first 128 + last 382), 2 epochs, batch 16, lr 2e-5 with linear
+decay, fp16, seeds 1-3. It uses the same split, regexes and frozen test IDs as the baselines and stops if
+they differ. Outputs in `results/main/`:
+
+* `{model}_{A|B}_seed{s}.json`: scores, settings, time, library versions
+* `*_test_preds.jsonl`: `pred`, `prob_pos`, `rating_free`, plus `prob_pos_scrubbed` (rating deleted) and
+  `prob_pos_inverted` (x/10 turned into (10-x)/10) for rated reviews
+* `summary.md` (`analyze_main.py`): table, paired bootstrap for B-A, exact McNemar
+* `error_analysis_distilbert.md` (`sample_errors.py`, `error_compare.py`): 40 random DistilBERT-A errors next
+  to the 40 Word-A errors. **The categories are a draft written by Claude and still need a check by the team.**
+
+`train_inject.py` is the rating-injection ablation: true star ratings from the original archive are added to
+50% or 100% of the training and dev reviews (0% = condition B, about 13% = condition A).
+
+Runs are seeded but not bit-for-bit deterministic on a GPU. All reported runs used one Tesla T4 on Google Colab.
+
+## Demo
+
+`python demo.py --models models --name roberta` serves http://127.0.0.1:8019 offline on the CPU. It needs the
+seed-1 weights that `train_main.py` saves to `models/roberta_A` and `models/roberta_B` (not committed). The
+example reviews were chosen because model A flips on them; the page says so and shows the overall rates.
 
 ## Outputs
 
@@ -100,3 +130,6 @@ authors ask to cite the paper. HF card lists licence "other".
 
 Claude (Anthropic) wrote and ran the baseline scripts under the team's protocol; the
 error categories were assigned by reading every sampled review.
+
+For the final, Claude also wrote and ran the main training, ablation, statistics and demo scripts, and drafted the
+DistilBERT error categories.
