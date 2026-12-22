@@ -101,6 +101,8 @@ they differ. Outputs in `results/main/`:
 
 `train_inject.py` is the rating-injection ablation: true star ratings from the original archive are added to
 50% or 100% of the training and dev reviews (0% = condition B, about 13% = condition A).
+`analyze_inject.py` writes `results/inject/summary.md`. Accuracy on rating-free reviews: 93.27% (B), 92.62% (50%),
+63.65% (100%; seeds 77.0 / 50.4 / 63.6).
 
 Runs are seeded but not bit-for-bit deterministic on a GPU. All reported runs used one Tesla T4 on Google Colab.
 

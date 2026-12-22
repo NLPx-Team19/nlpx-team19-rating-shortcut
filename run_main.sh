@@ -7,5 +7,6 @@ bash download_data.sh
 python train_main.py --model distilbert --seeds 1 2 3
 python train_main.py --model roberta --seeds 1 2 3
 python train_inject.py --pct 50 100 --seeds 1 2 3
+python analyze_inject.py
 python baseline_preds.py
 python analyze_main.py results/main

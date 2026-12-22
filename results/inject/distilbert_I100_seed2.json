@@ -1,0 +1,38 @@
+{
+  "model": "distilbert/distilbert-base-uncased",
+  "cond": "I100",
+  "seed": 2,
+  "smoke": false,
+  "dev_acc": 1.0,
+  "test_rating_free_acc": 0.5042417572339157,
+  "test_rated_acc": 0.6896335734419041,
+  "test_rated_scrubbed_acc": 0.4882555590353899,
+  "flip_rate": 0.5954565312363478,
+  "flips": 1363,
+  "n_flip_probe": 2289,
+  "n_train": 22500,
+  "n_dev": 2500,
+  "n_test_rating_free": 21807,
+  "n_test_rated": 3193,
+  "settings": {
+    "epochs": 2,
+    "max_len": 512,
+    "lr": 2e-05,
+    "bs": 16,
+    "weight_decay": 0.0,
+    "warmup": 0,
+    "clip": 1.0,
+    "precision": "fp16"
+  },
+  "train_minutes": 9.4,
+  "eval_minutes": 1.0,
+  "gpu": "Tesla T4",
+  "peak_gpu_gb": 2.5,
+  "source": "huggingface.co/datasets/stanfordnlp/imdb (plain_text, parquet) + star ratings of aclImdb_v1 on 100%",
+  "versions": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "numpy": "2.4.6"
+  }
+}
