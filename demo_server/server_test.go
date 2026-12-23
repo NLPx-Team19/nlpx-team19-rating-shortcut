@@ -1,11 +1,14 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net/http/httptest"
 	"net/netip"
+	"os"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -96,6 +99,20 @@ func TestWhatIsAnswered(t *testing.T) {
 		}
 		if strings.Contains(w.Body.String(), "aaaa") {
 			t.Errorf("%s: the answer repeats the visitor's text", c.path)
+		}
+	}
+}
+
+// Both versions of the demo show the same page style and the same reviews.
+func TestSameLookAsTheBrowserVersion(t *testing.T) {
+	for _, name := range []string{"style.css", "examples.json", "bricolage.woff2"} {
+		theirs, err := os.ReadFile("../demo_web/ui/" + name)
+		if errors.Is(err, fs.ErrNotExist) {
+			t.Skip("only this folder is here")
+		}
+		ours, _ := uiFiles.ReadFile("ui/" + name)
+		if err != nil || !bytes.Equal(ours, theirs) {
+			t.Errorf("copy demo_web/ui/%s to demo_server/ui/", name)
 		}
 	}
 }

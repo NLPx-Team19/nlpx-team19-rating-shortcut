@@ -52,10 +52,11 @@ func newServer(e *engine, hosts []string, trust string) (*server, error) {
 		s.trust = netip.MustParseAddr(trust).Unmap()
 	}
 	for path, f := range map[string]struct{ name, kind string }{
-		"/":              {"index.html", "text/html; charset=utf-8"},
-		"/app.js":        {"app.js", "text/javascript; charset=utf-8"},
-		"/style.css":     {"style.css", "text/css; charset=utf-8"},
-		"/examples.json": {"examples.json", "application/json"},
+		"/":                {"index.html", "text/html; charset=utf-8"},
+		"/app.js":          {"app.js", "text/javascript; charset=utf-8"},
+		"/style.css":       {"style.css", "text/css; charset=utf-8"},
+		"/examples.json":   {"examples.json", "application/json"},
+		"/bricolage.woff2": {"bricolage.woff2", "font/woff2"},
 	} {
 		body, err := fs.ReadFile(uiFiles, "ui/"+f.name)
 		if err != nil {
@@ -84,7 +85,7 @@ func (s *server) exampleTexts() []string {
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h := w.Header()
-	h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; "+
+	h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; font-src 'self'; "+
 		"base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'")
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Referrer-Policy", "no-referrer")

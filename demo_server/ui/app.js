@@ -62,15 +62,16 @@ function draw(now, before) {
     part(".pull").style.width = `${100 * Math.abs(p - was)}%`;
     part(".word").textContent = neg ? "negative" : "positive";
     // Rounded down: 99.97 must not read as 100% sure.
-    part(".sure").textContent = `${(Math.floor(1000 * (neg ? 1 - p : p)) / 10).toFixed(1)}% sure` + (neg !== was < .5 ? ", changed" : "");
+    part(".sure").textContent = `${(Math.floor(1000 * (neg ? 1 - p : p)) / 10).toFixed(1)}% sure `;
+    if (neg !== was < .5) part(".sure").append(Object.assign(document.createElement("b"), { textContent: "changed" }));
   }
 }
 
 function clear() {
   for (const id of ["A", "B"]) {
-    $(id).className = "model";
+    $(id).className = "verdict";
     shown = undefined;
-    $(id).querySelector(".word").textContent = "\u00a0";
+    $(id).querySelector(".word").textContent = "";
     $(id).querySelector(".sure").textContent = "";
   }
 }
@@ -130,6 +131,7 @@ addEventListener("keydown", e => {
 
 fetch("/examples.json").then(r => r.json()).then(doc => {
   examples = doc.examples;
-  $("rates").textContent = `These reviews were picked because model A changes on them. ${doc.rates}`;
-  show(0);
+  $("rates").textContent = `No. We picked them because model A changes on them. ${doc.rates}`;
+  rating.value = 2;
+  show(4);
 }).catch(() => say("No connection to the server.", true));

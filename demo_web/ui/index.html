@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Demo: does the rating change the answer? Team 19</title>
-<link rel="icon" href="data:,">
+<meta name="description" content="Move the rating at the end of a film review and watch which AI changes its mind. It runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Team 19">
+<meta property="og:url" content="https://team19.dev/demo/">
+<meta property="og:title" content="Try it: change the rating, compare both models">
+<meta property="og:description" content="Move the rating at the end of a film review and watch which AI changes its mind. It runs in your browser.">
+<meta property="og:image" content="https://team19.dev/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A kind film review with 2/10 added. The AI trained with ratings says negative, the one trained without ratings says positive.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffd84d'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='19' font-weight='800' text-anchor='middle' fill='%231b1600'%3E19%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script src="app.js" type="module"></script>
 </head>
@@ -19,6 +30,7 @@
 <div class="stage">
   <div>
     <h1>Change the rating and compare both models</h1>
+    <p class="where">The models run <b>in your browser</b> <a href="https://live.team19.dev">on our server</a></p>
     <div class="bar">
       <button id="prev" class="step" aria-label="Previous review">&#8249;</button>
       <span id="which" aria-live="polite">Review</span>
@@ -70,7 +82,7 @@
         <p>For your own text, the models need <b>WebAssembly</b>, and it is switched off here. WebAssembly lets a page run heavy calculations at nearly full speed. Browsers built for extra security, such as Trivalent or Safari in Lockdown Mode, switch it off together with the JavaScript optimizer (JIT), because attackers like to target that part.</p>
         <p>You can open this page in another browser, or allow the JavaScript optimizer (JIT) for this site in the site settings and reload.</p>
       </div>
-      <p class="fine">On a phone or a small laptop? <a href="https://live.team19.dev">live.team19.dev</a> runs the same models on our server. You have to ask for access there.</p>
+      <p class="fine">On a phone or a small laptop? The version <a href="https://live.team19.dev">on our server</a> needs no download, but you have to ask for access.</p>
     </section>
   </div>
 </div>
