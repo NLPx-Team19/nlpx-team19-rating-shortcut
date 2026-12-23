@@ -1,6 +1,6 @@
 # main runs (Google Colab, Tesla T4, Python 3.13.18); torch 2.14.1 was the CUDA 13.0 build
 torch==2.14.1
-transformers==5.24.1
+transformers==5.25.0
 numpy==2.4.6
 scikit-learn
 scipy
