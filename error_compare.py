@@ -11,7 +11,7 @@ new, was = Counter(r["category"] for r in rows), Counter(r["category"] for r in 
 def load(f): return {r["id"]: r["pred"] != r["gold"] for r in map(json.loads, open(M / f)) if r["rating_free"]}
 D, W = load(f"{run}_test_preds.jsonl"), load("word_A_test_preds.jsonl"); d, w = sum(D.values()), sum(W.values()); both = sum(D[i] and W[i] for i in D)
 L = ["# Error analysis: DistilBERT condition A, seed 1, vs word TF-IDF condition A (rating-free test set)", "",
-     "**DRAFT categories: assigned by Claude after reading each review in full, one primary category each; a team member must check them.**", "",
+     "DistilBERT categories: proposed by Claude, one primary category per review with a reason; all 40 checked and confirmed by Çağla Şener on 2026-12-23. Word-A categories: Claude's first pass from mid-project, checked by Muhsin Lütfü Duysak.", "",
      f"DistilBERT makes {d} errors, Word-A {w}. Both are wrong on {both}; DistilBERT fixes {w-both} Word-A errors and makes {d-both} new ones.",
      f"Of the 40 sampled Word-A errors, DistilBERT gets {sum(not D[r['id']] for r in old)} right.", "",
      "| category | Word-A (40) | DistilBERT-A (40) | example from DistilBERT |", "|---|---|---|---|"]
@@ -21,4 +21,4 @@ for c in sorted(desc, key=lambda c: -new[c]):
 L += ["", "Both are random samples of 40, so differences of a few reviews between the columns can be chance.",
       "Ratings the regexes missed in this sample: test_23120 ('Overall: B-'), test_02181 (score change told in prose).", "", "| # | id | gold | p(pos) | words | Word-A also wrong | category | note |", "|---|---|---|---|---|---|---|---|"]
 L += [f"| {r['n']} | {r['id']} | {S[r['id']]['gold']} | {S[r['id']]['prob_pos']:.2f} | {S[r['id']]['n_words']} | {'yes' if S[r['id']]['word_a_wrong'] else 'no'} | {r['category']} | {r['note']} |" for r in rows]
-(M / "error_analysis_distilbert.md").write_text("\n".join(L) + "\n"); print("\n".join(L[:22]))
+(M / "error_analysis_distilbert.md").write_text("\n".join(L) + "\n", encoding="utf-8"); print("\n".join(L[:22]))
