@@ -3,3 +3,6 @@ https://github.com/microsoft/onnxruntime/blob/main/LICENSE
 
 The models are fine-tuned from roberta-base (Liu et al., 2019), MIT License:
 https://huggingface.co/FacebookAI/roberta-base
+
+Headings are set in Bricolage Grotesque, Copyright 2022 The Bricolage Grotesque Project Authors, SIL Open Font License 1.1:
+https://github.com/ateliertriay/bricolage

@@ -1,0 +1,8 @@
+*
+!*.go
+!go.mod
+!ui
+!worker.py
+!models.sha256
+!image/requirements.txt
+!image/collect.py

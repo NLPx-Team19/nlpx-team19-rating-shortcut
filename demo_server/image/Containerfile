@@ -1,0 +1,24 @@
+# The code only, from scratch: no shell and no package manager. The two models are
+# data: mounted read-only at /models and checked against models.sha256 at every start.
+# Every base image and package is pinned by hash; Dependabot moves the pins.
+FROM docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS server
+WORKDIR /src
+COPY go.mod *.go ./
+COPY ui ui
+RUN CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w -buildid=" -o /ratingdemo .
+
+FROM docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534 AS python
+COPY image/requirements.txt /
+RUN pip install --no-cache-dir --no-compile --require-hashes --only-binary :all: --root-user-action=ignore \
+      --extra-index-url https://download.pytorch.org/whl/cpu -r /requirements.txt && \
+    pip uninstall -y --root-user-action=ignore pip
+COPY image/collect.py /
+RUN python -B /collect.py /rootfs
+
+FROM scratch
+COPY --from=python /rootfs /
+COPY --from=server --chmod=0555 /ratingdemo /app/ratingdemo
+COPY --chmod=0444 worker.py models.sha256 /app/
+USER 65532:65532
+WORKDIR /
+ENTRYPOINT ["/app/ratingdemo"]

@@ -29,7 +29,7 @@ with sync_playwright() as p:
     page.goto(URL + "/")
     page.locator("#A .word", has_text="negative").wait_for()
     page.goto(URL + "/demo/")
-    page.wait_for_selector("#A.live", timeout=180_000)
+    page.wait_for_selector("body[data-models=ready]", timeout=180_000)
     page.fill("#text", REVIEW)
     plain, rated = answers(page, 0), answers(page, 1)
     print("without rating:", plain, "| with 1/10:", rated, "| several cores:", page.evaluate("crossOriginIsolated"), problems)

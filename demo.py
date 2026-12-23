@@ -16,10 +16,10 @@ ORT = "onnxruntime-web-1.31.1.tgz"  # runs the models in the browser
 ORT_URL, ORT_SHA256 = f"https://registry.npmjs.org/onnxruntime-web/-/{ORT}", "bdccdb9fbb9ab537247c0c734e9b1d2b1b338b4f2a09faa58f0dc1cfa27c312c"
 ORT_FILES = "ort.wasm.min.mjs", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"
 # GitHub Pages sends no security headers, so the page carries its own policy.
-POLICY = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self'; worker-src 'self'; "
+POLICY = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; font-src 'self'; connect-src 'self'; worker-src 'self'; "
           "base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types page")
 KINDS = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-         ".mjs": "text/javascript; charset=utf-8", ".json": "application/json", ".wasm": "application/wasm", "": "application/octet-stream"}
+         ".mjs": "text/javascript; charset=utf-8", ".json": "application/json", ".wasm": "application/wasm", ".woff2": "font/woff2", "": "application/octet-stream"}
 
 
 def fetch(url, want, target):

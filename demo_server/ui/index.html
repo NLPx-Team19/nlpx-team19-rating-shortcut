@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Does a rating change the answer? Team 19</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Same review, different rating. Which model changes its mind?</h1>
+
+<div class="bar">
+  <button id="prev" class="step" aria-label="Previous review">&#8249;</button>
+  <span id="which" aria-live="polite">Review</span>
+  <button id="next" class="step" aria-label="Next review">&#8250;</button>
+  <button id="own">Write your own</button>
+</div>
+
+<div class="paper">
+  <textarea id="text" maxlength="4990" spellcheck="false" aria-label="Film review" placeholder="Write a film review in English"></textarea>
+  <p class="added"><span id="hint">No rating added</span><output id="stamp" for="rating" hidden></output></p>
+</div>
+
+<div class="rating">
+  <label for="rating">Add a rating at the end</label>
+  <input type="range" id="rating" min="0" max="10" step="1" value="0">
+  <div class="ticks" id="ticks" aria-hidden="true"></div>
+</div>
+
+<section id="models" aria-label="Answers">
+  <div class="model" id="A">
+    <h2>Model A</h2><p class="how">trained with the ratings</p>
+    <div class="track"><i class="pull"></i><i class="was"></i><i class="now"></i></div>
+    <p class="says"><b class="word">&nbsp;</b> <span class="sure"></span></p>
+  </div>
+  <div class="model" id="B">
+    <h2>Model B</h2><p class="how">trained with the ratings deleted</p>
+    <div class="track"><i class="pull"></i><i class="was"></i><i class="now"></i></div>
+    <p class="says"><b class="word">&nbsp;</b> <span class="sure"></span></p>
+  </div>
+</section>
+<p id="status" role="status"></p>
+
+<details>
+  <summary>How to read this</summary>
+  <p>The dot is the answer now. The ring is the answer without a rating. Left is negative, right is positive.</p>
+  <p id="rates"></p>
+  <p>The models always answer, even if the text is not a film review. Very long reviews are shortened in the middle.</p>
+  <p>What you type is sent to our server to get the answer. It is not saved.</p>
+</details>
+</main>
+</body>
+</html>

@@ -56,6 +56,7 @@ release has them for the browser, [models-v1](https://github.com/NLPx-Team19/nlp
 | `results/main/*_test_preds.jsonl` | one prediction per test review and run |
 | `annotations/` | error categories |
 | `demo_web/` | the demo; both models run in the browser |
+| `demo_server/` | the same demo on our server, for phones (live.team19.dev, access on request) |
 | `site/` | the project page, [team19.dev](https://team19.dev) |
 | `demo.py` | puts page, demo and models together, for GitHub Pages and for `run.sh demo` |
 
@@ -187,8 +188,5 @@ authors ask to cite the paper. HF card lists licence "other".
 
 ## AI use
 
-Claude (Anthropic) wrote and ran the baseline scripts under the team's protocol; the
-error categories were assigned by reading every sampled review.
-
-For the final, Claude also wrote and ran the main training, ablation, statistics and demo scripts, and drafted the
-DistilBERT error categories.
+We used Claude (Anthropic) as an assistant under the team's protocol. It wrote and ran most of the scripts (baselines,
+training, ablation, statistics, demo) and drafted the error categories. All numbers come from our own runs.

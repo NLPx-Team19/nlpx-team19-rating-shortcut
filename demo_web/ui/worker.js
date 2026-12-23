@@ -13,7 +13,7 @@ async function load({ id, bytes }) {
   delete models[id];
   const model = await ort.InferenceSession.create(new Uint8Array(bytes), { executionProviders: ["wasm"] }).catch(error => {
     console.warn(error);
-    throw new Error("A model could not start. The file may be the wrong kind, or this device has too little memory.");
+    throw new Error("A model could not start. Either the file is the wrong kind, or this device has too little free memory (about 2.5 GB is needed).");
   });
   if (model.inputNames.join() !== "ids" || model.outputNames.join() !== "positive") {
     await model.release();

@@ -64,11 +64,44 @@ jobs:
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...
       - name: The image builds and answers
         run: |
-          docker build -q -t demo-web .
+          docker build -q -t demo-web -f Containerfile .
           docker run -d --name web --read-only --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8080:8080 demo-web -listen 0.0.0.0:8080
           curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/healthz
           curl -fsS -o /dev/null http://127.0.0.1:8080/ort/ort-wasm-simd-threaded.wasm
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:8080/)" = 421
+
+  demo_server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.5"
+          cache: false
+      - name: Format, vet, tests, a short fuzz run, known vulnerabilities
+        working-directory: demo_server
+        run: |
+          test -z "$(gofmt -l .)"
+          shellcheck tests/*.sh
+          go vet ./...
+          go test -race ./...
+          go test -run '^$' -fuzz . -fuzztime 30s .
+          go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...
+      - name: Build the image
+        run: docker build -q -t demo-server -f demo_server/image/Containerfile demo_server
+      - name: Known vulnerabilities in the image
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: demo-server
+          severity-cutoff: high
+          only-fixed: true
+      - name: Run it confined and ask it
+        run: |
+          demo_server/tests/models.sh "$RUNNER_TEMP/models"
+          demo_server/tests/image.sh demo-server "$RUNNER_TEMP/models"
 
   demo:
     strategy:

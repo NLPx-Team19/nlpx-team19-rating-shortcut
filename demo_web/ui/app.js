@@ -22,6 +22,9 @@ const FILES = {
   A: "378c8316c192f027e8be5d120c246f871d1f1267c826bf67ad6fcf84c8573c48",
   B: "0103c14f47fdac307e7413c982e5ab6f580da0453827c506708e79fb764328a6",
 };
+// WebAssembly with SIMD, tested with a tiny program. Hardened browsers switch it off.
+const canRun = typeof WebAssembly === "object" && WebAssembly.validate(new Uint8Array(
+  [0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]));
 const STORE = "models-2", address = id => `models/${id}-${FILES[id].slice(0, 16)}.bin`;
 const policy = window.trustedTypes?.createPolicy("page", {
   createScriptURL: u => { if (u !== "worker.js" && u !== "sw.js") throw new TypeError(u); return u; },
@@ -48,7 +51,8 @@ async function fetchModel(id, onBytes) {
   const r = await fetch(address(id));
   if (r.status === 503) throw new Error("The models are not available right now. Try again in a minute.");
   if (!r.ok) throw new Error("The download did not work. Try again.");
-  const bytes = new Uint8Array(Number(r.headers.get("Content-Length")) || 249544060), reader = r.body.getReader();
+  // Not from Content-Length: GitHub Pages compresses the files, so that number is too small.
+  const bytes = new Uint8Array(249544060), reader = r.body.getReader();
   let at = 0;
   for (let part; !(part = await reader.read()).done; at += part.value.length) {
     if (at + part.value.length > bytes.length) throw new Error("The download did not work. Try again.");
@@ -75,7 +79,7 @@ async function start(get) {
     known.clear();
     ready = true;
     $("setup").hidden = true;
-    $("models").hidden = false;
+    document.body.dataset.models = "ready";
     run();
   } catch (error) {
     $("setup").hidden = false;
@@ -143,15 +147,16 @@ function draw(now, before) {
     part(".pull").style.width = `${100 * Math.abs(p - was)}%`;
     part(".word").textContent = neg ? "negative" : "positive";
     // Rounded down: 99.97 must not read as 100% sure.
-    part(".sure").textContent = `${(Math.floor(1000 * (neg ? 1 - p : p)) / 10).toFixed(1)}% sure` + (neg !== was < .5 ? ", changed" : "");
+    part(".sure").textContent = `${(Math.floor(1000 * (neg ? 1 - p : p)) / 10).toFixed(1)}% sure `;
+    if (neg !== was < .5) part(".sure").append(Object.assign(document.createElement("b"), { textContent: "changed" }));
   }
 }
 
 function clear() {
   for (const id of ["A", "B"]) {
-    $(id).className = "model";
+    $(id).className = "verdict";
     shown = undefined;
-    $(id).querySelector(".word").textContent = "\u00a0";
+    $(id).querySelector(".word").textContent = "";
     $(id).querySelector(".sure").textContent = "";
   }
 }
@@ -163,9 +168,13 @@ async function run() {
   $("hint").textContent = n ? "Added at the end:" : "No rating added";
   rating.setAttribute("aria-valuetext", n ? `${n} out of 10` : "no rating");
   [...$("ticks").children].forEach((tick, i) => tick.classList.toggle("on", i === n));
-  if (!ready) return;
   say("");
   if (!t) return clear();
+  if (!ready && !(known.has(t) && known.has(rated(t, n)))) { // saved answers exist only for the six reviews
+    clear();
+    if (!$("setup").hidden) say(canRun ? "Your own text needs the models. Get them below." : "This browser cannot run the models. See below.");
+    return;
+  }
   $("models").classList.add("waiting");
   if (t !== shown) clear(); // never show one review's answer next to another review
   const slow = setTimeout(() => status.textContent || say("The models are reading…"), 350);
@@ -209,11 +218,20 @@ addEventListener("keydown", e => {
   if (step) { e.preventDefault(); rating.focus(); rating.value = Number(rating.value) + step; run(); }
 });
 
-fetch("examples.json").then(r => r.json()).then(doc => {
+const get = name => fetch(name).then(r => r.json());
+Promise.all([get("examples.json"), get("answers.json")]).then(([doc, answers]) => {
   examples = doc.examples;
-  $("rates").textContent = `These reviews were picked because model A changes on them. ${doc.rates}`;
-  show(0);
+  $("rates").textContent = `No. We picked them because model A changes on them. ${doc.rates}`;
+  if (!ready) for (const a of answers) for (let n = 0; n <= 10; n++) known.set(rated(a.text, n), { A: a.A[n], B: a.B[n] });
+  rating.value = 2;
+  show(4);
 }).catch(() => say("No connection. Reload the page.", true));
+
+// Outside team19.dev/demo/ there is no project page one folder up.
+if (!location.pathname.includes("/demo/")) for (const a of document.querySelectorAll('a[href^="../"]')) a.href = "https://team19.dev/" + a.getAttribute("href").slice(3);
+$("can").hidden = !canRun;
+$("cannot").hidden = canRun;
+$("weak").hidden = !(navigator.deviceMemory < 4);
 $("download").onclick = download;
 $("pick").onclick = () => $("files").click();
 $("files").onchange = e => { const list = [...e.target.files]; e.target.value = ""; if (list.length) picked(list); };
@@ -231,8 +249,9 @@ async function isolate() {
     await new Promise(() => {});
   } catch { /* one core, then */ }
 }
-isolate().then(saved).then(files => { 
+if (!canRun) $("setup").hidden = false;
+else isolate().then(saved).then(files => {
   if (files) start(async () => files);
-  else if (["127.0.0.1", "localhost"].includes(location.hostname)) download(); // run.sh demo already has them on this computer
+  else if (["127.0.0.1", "localhost"].includes(location.hostname)) { $("setup").hidden = false; download(); } // run.sh demo already has them on this computer
   else $("setup").hidden = false;
 });

@@ -1,0 +1,29 @@
+{
+ "rates": "Over all 2,289 test reviews with an x/10 rating, turning x into 10-x changes the answer of model A in 28.3% and of model B in 0.6% (RoBERTa, seed 1).",
+ "examples": [
+  {
+   "id": "test_07280",
+   "text": "This movie changes its way a third of the way in.its totally pointless boring and stupid.i hated this movie so much that i will never watch it again.some bad films can be really funny. this is just a British art house picture that should never of been made."
+  },
+  {
+   "id": "test_06185",
+   "text": "I usually like hongkong - martial arts - fantasy movies but I hated this one. Once Upon A Time In China, Shogun Assassin, A Chinese Ghost Story and even Big Trouble In Little China are my favorites but this film sucked! Too much fancy tricks and stupid story."
+  },
+  {
+   "id": "test_10529",
+   "text": "This is one of the most boring films I've ever seen. The three main cast members just didn't seem to click well. Giovanni Ribisi's character was quite annoying. For some reason, he seems to like repeating what he says. If he was the \"Rain Man\", it would've been fine, but he's not."
+  },
+  {
+   "id": "test_19236",
+   "text": "i am surprised so few have good words for this movie. For its time (the 80's) it was a very entertaining and engaging story. Casting was good. Story was good. Special effects were remarkable for the time period. Deserving of an."
+  },
+  {
+   "id": "test_21529",
+   "text": "It's pretty good, all things considered. A must for anyone perplexed about the opposite sex (i.e. all of us!). The trailer doesn't give away any of the plot FOR GOOD REASON. The premise is absurd, so it's nice to see that it doesn't take itself seriously. It's like someone from the BBC children's department decided to make a film for adults. That's not a bad thing IMO."
+  },
+  {
+   "id": "test_13821",
+   "text": "Although I'm a girl, thankfully I have a sense of humor and realize that this really IS a funny anime! Watching it does give you an overwhelming feeling that it's definitely a guy show but that doesn't take away from the fact that its hilarious!"
+  }
+ ]
+}

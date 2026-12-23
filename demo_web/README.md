@@ -40,7 +40,7 @@ gh attestation verify oci://ghcr.io/nlpx-team19/demo-web:<tag> -R NLPx-Team19/nl
 ## Run it yourself
 
 ```bash
-docker build -t demo-web demo_web
+docker build -t demo-web -f demo_web/Containerfile demo_web
 docker run --rm --read-only --cap-drop ALL -p 127.0.0.1:8080:8080 -v "$PWD/models-web:/models:ro" demo-web -listen 0.0.0.0:8080
 ```
 

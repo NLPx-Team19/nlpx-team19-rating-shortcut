@@ -59,35 +59,74 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --generate-notes "$RUNNER_TEMP"/dist/*
 
-  # The browser demo as an image, with a signed statement of which commit and workflow built it.
-  demo_web:
+  # Only a commit that passed CI. GitHub's Mac runners are sometimes not available for hours, so they do not block.
+  ci_passed:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 50
+    permissions:
+      checks: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jobs='["test","demo_web","demo_server","demo (ubuntu-24.04)","demo (windows-latest)"]'
+          for _ in $(seq 90); do
+            gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?per_page=100" \
+              --jq '[.check_runs[] | {name, conclusion}]' > runs.json
+            if jq -e --argjson jobs "$jobs" '[.[] | select(.name as $n | $jobs | index($n)) | select(.conclusion != null and .conclusion != "success")] | length > 0' runs.json > /dev/null; then
+              echo "::error::CI did not pass on this commit"; exit 1
+            fi
+            if jq -e --argjson jobs "$jobs" '[.[] | select(.conclusion == "success") | .name] as $ok | $jobs - $ok | length == 0' runs.json > /dev/null; then exit 0; fi
+            sleep 30
+          done
+          echo "::error::CI did not finish in time"; exit 1
+
+  # Both demo images, each with a signed statement of which commit and workflow built it.
+  image:
+    name: Image ${{ matrix.name }}
+    needs: ci_passed
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: demo-web, folder: demo_web, file: demo_web/Containerfile }
+          - { name: demo-server, folder: demo_server, file: demo_server/image/Containerfile }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     permissions:
       contents: read
       packages: write # push the image
       id-token: write # signing certificate for attestations
       attestations: write
     env:
-      IMAGE: ghcr.io/nlpx-team19/demo-web
+      IMAGE: ghcr.io/nlpx-team19/${{ matrix.name }}
+      FOLDER: ${{ matrix.folder }}
+      FILE: ${{ matrix.file }}
       TAG: ${{ github.ref_name }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # No caches: nothing from earlier runs goes into what we ship.
+      - name: Build
+        run: |
+          docker build --no-cache --pull -t "$IMAGE:$TAG" -f "$FILE" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" "$FOLDER"
+      - name: Test exactly this image, confined as on the server
+        if: matrix.name == 'demo-server'
+        run: |
+          demo_server/tests/models.sh "$RUNNER_TEMP/models"
+          demo_server/tests/image.sh "$IMAGE:$TAG" "$RUNNER_TEMP/models"
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-      # No caches: nothing from earlier runs goes into what we ship.
-      - name: Build and push
+      - name: Push
         id: push
         run: |
-          docker build --no-cache --pull -t "$IMAGE:$TAG" \
-            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            --label "org.opencontainers.image.revision=$GITHUB_SHA" demo_web
           docker push "$IMAGE:$TAG"
           digest=$(docker buildx imagetools inspect "$IMAGE:$TAG" --format '{{json .Manifest}}' | jq -r .digest)
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
@@ -98,7 +137,7 @@ jobs:
         with:
           image: ${{ env.IMAGE }}@${{ steps.push.outputs.digest }}
           format: spdx-json
-          output-file: ${{ runner.temp }}/web.spdx.json
+          output-file: ${{ runner.temp }}/image.spdx.json
           upload-artifact: false
           upload-release-assets: false
       - name: Attest build provenance
@@ -112,7 +151,7 @@ jobs:
         with:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.push.outputs.digest }}
-          sbom-path: ${{ runner.temp }}/web.spdx.json
+          sbom-path: ${{ runner.temp }}/image.spdx.json
           push-to-registry: true
       - name: Verify what was published
         env:

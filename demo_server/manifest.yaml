@@ -1,0 +1,16 @@
+name: live
+description: Team 19 class demo, server version. Two sentiment models answer typed reviews; nothing is stored.
+image: ghcr.io/nlpx-team19/demo-server@sha256:DIGEST
+args: [-listen, '0.0.0.0:8080', -hosts, live.team19.dev, -trust-proxy, '${site.loginProxy}']
+user: '65532:65532'
+read-only: true
+port: 8080
+web: live.team19.dev public
+# The two models (483 MB), copied in once. The demo checks them against
+# models.sha256 at every start and does not load a changed file.
+data: /models temp
+health: /healthz
+memory: 2G
+cpu: 200
+tasks: 256
+bandwidth: 10M

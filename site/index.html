@@ -2,95 +2,127 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="We trained the same sentiment models with and without the ratings people write into their film reviews. Team 19, CSE 484/654.">
-<title>Does it read the review, or the rating? Team 19</title>
+<meta name="description" content="We trained the same sentiment models with and without the ratings people write into their film reviews. Then we changed the rating. Team 19, CSE 484/654.">
+<title>Does it read the review, or just the rating? Team 19</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="demo/style.css">
 <link rel="stylesheet" href="site.css">
 <script src="site.js" type="module"></script>
 </head>
 <body>
+<header class="top"><div class="wide">
+  <a class="brand" href="./" aria-current="page">Team <mark>19</mark></a>
+  <nav aria-label="Pages"><a href="#results">Results</a><a href="#method">Method</a><a href="demo/">Demo</a><a href="https://github.com/NLPx-Team19/nlpx-team19-rating-shortcut">Code</a></nav>
+</div></header>
+
 <main>
-<header>
-  <p class="who">Team 19 · CSE 484/654 NLP · Fall 2026</p>
-  <h1>Does a sentiment model read the review, or just the rating?</h1>
-  <p class="lead">Some film reviews contain their own answer: “7/10”. We trained the same models twice, once with those ratings and once without. Then we changed the rating.</p>
-</header>
-
-<section aria-labelledby="try">
-  <h2 id="try">Change the rating, not the review</h2>
-  <p>The review below stays the same. Move the slider and only the rating at its end changes.</p>
-  <blockquote><span id="review"></span> <output id="stamp" for="rating"></output></blockquote>
-  <div class="rating">
-    <label for="rating">Rating at the end</label>
-    <input type="range" id="rating" min="0" max="10" step="1" value="2">
-    <div class="ticks" id="ticks" aria-hidden="true"></div>
+<section class="intro" aria-labelledby="title">
+  <div class="wide">
+    <h1 id="title">Does it read the review, or just the rating?</h1>
+    <p class="lead">People often end a film review with its answer, such as 7/10. A model trained on those reviews follows the number: turn the rating around, and it changes its answer in 29 of 100 reviews. Trained with the ratings deleted, it does so in fewer than 1 of 100.</p>
+    <div class="play">
+      <div>
+        <blockquote><span id="review"></span> <output id="stamp" class="ticket" for="rating"></output></blockquote>
+        <div class="rating">
+          <label for="rating">Change only the rating</label>
+          <input type="range" id="rating" min="0" max="10" step="1" value="2">
+          <div class="ticks" id="ticks" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div>
+        <div class="verdicts" aria-live="polite">
+          <div class="verdict live" id="A"><h2>Model A</h2><p class="how">trained with the ratings</p><b class="word"></b><p class="sure"></p>
+            <div class="track"><i class="pull"></i><i class="was"></i><i class="now"></i></div></div>
+          <div class="verdict live" id="B"><h2>Model B</h2><p class="how">trained with the ratings deleted</p><b class="word"></b><p class="sure"></p>
+            <div class="track"><i class="pull"></i><i class="was"></i><i class="now"></i></div></div>
+        </div>
+        <p class="scale" aria-hidden="true"><span>negative</span><span>positive</span></p>
+        <p class="legend">Dot: the answer now. Ring: the answer without a rating.</p>
+        <p class="actions"><a class="button main" href="demo/">Try your own text</a> <button id="another">Another review</button></p>
+      </div>
+    </div>
+    <p class="legend">Six real reviews, picked because model A changes on them. How often that really happens comes next.</p>
   </div>
-  <div id="models" aria-live="polite">
-    <div class="model live" id="A"><h3>Model A</h3><p class="how">trained with the ratings</p>
-      <div class="track"><i class="pull"></i><i class="was"></i><i class="now"></i></div>
-      <p class="says"><b class="word"></b> <span class="sure"></span></p></div>
-    <div class="model live" id="B"><h3>Model B</h3><p class="how">trained with the ratings deleted</p>
-      <div class="track"><i class="pull"></i><i class="was"></i><i class="now"></i></div>
-      <p class="says"><b class="word"></b> <span class="sure"></span></p></div>
+</section>
+
+<section class="wide" id="results" aria-labelledby="flip">
+  <h2 id="flip">How often does the rating win?</h2>
+  <p class="point">We took all 2,289 test reviews with an “x/10” rating and turned it around, so 9/10 became 1/10. Each square is one review out of 100. Yellow means the model changed its answer.</p>
+  <div class="waffles">
+    <figure><div class="waffle" data-share="28.95" role="img" aria-label="Model A changed its answer in 29.0 of 100 reviews"></div><figcaption><b>Model A</b> changed in 29 of 100</figcaption></figure>
+    <figure><div class="waffle" data-share="0.6" role="img" aria-label="Model B changed its answer in 0.6 of 100 reviews"></div><figcaption><b>Model B</b> changed in fewer than 1 of 100</figcaption></figure>
+    <div class="meaning">
+      <h3>What it means</h3>
+      <p>In those 29 reviews, model A trusted the number more than the words around it. It learned a shortcut.</p>
+      <h3>Does every model do this?</h3>
+      <p>These squares show RoBERTa. The smaller DistilBERT did it far less: in 1.7 of 100 reviews with the ratings, and 0.3 without.</p>
+    </div>
   </div>
-  <p class="note">The dot is the answer now, the ring is the answer without a rating. We picked these six reviews because model A changes on them. The answers here were saved in advance.</p>
-  <p class="actions"><button id="another">Another review</button> <a class="main" href="demo/">Try your own text</a></p>
 </section>
 
-<section aria-labelledby="flip">
-  <h2 id="flip">Model A follows the rating in 29 of 100 reviews</h2>
-  <p>We took the 2,289 test reviews with an “x/10” rating and turned the rating around: 9/10 became 1/10. The bars show how often the model then changed its answer.</p>
-  <div class="chart" id="flips" role="img" aria-label="Changed answers. RoBERTa A 29.0%, RoBERTa B 0.6%, DistilBERT A 1.7%, DistilBERT B 0.3%."></div>
-  <p>RoBERTa learned to use the rating as a shortcut. DistilBERT, a smaller model, did so far less, and how much differed between its three runs.</p>
+<section class="wide split" aria-labelledby="acc">
+  <div>
+    <h2 id="acc">Does deleting the ratings make it more accurate?</h2>
+    <p class="point">No. This was our main question. On 21,807 reviews without any rating, both versions are right about equally often.</p>
+  </div>
+  <div>
+    <table>
+      <thead><tr><th scope="col">Right answers</th><th scope="col">A, with ratings</th><th scope="col">B, deleted</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">RoBERTa</th><td>95.36%</td><td>95.24%</td></tr>
+        <tr><th scope="row">DistilBERT</th><td>93.27%</td><td>93.27%</td></tr>
+      </tbody>
+    </table>
+    <p>For RoBERTa, B is even about 0.1 points worse: measurable, but too small to matter.</p>
+  </div>
 </section>
 
-<section aria-labelledby="acc">
-  <h2 id="acc">Deleting the ratings did not make the models better</h2>
-  <p>This was our main question. We compared both versions on 21,807 test reviews that contain no rating at all.</p>
-  <table>
-    <thead><tr><th scope="col">Correct answers</th><th scope="col">A, with ratings</th><th scope="col">B, without</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">RoBERTa</th><td>95.36%</td><td>95.24%</td></tr>
-      <tr><th scope="row">DistilBERT</th><td>93.27%</td><td>93.27%</td></tr>
-    </tbody>
-  </table>
-  <p>For DistilBERT there is no real difference. For RoBERTa, B is about 0.1 points worse: measurable, but too small to matter.</p>
+<section class="wide split" aria-labelledby="inject">
+  <div>
+    <h2 id="inject">What if every review had a rating?</h2>
+    <p class="point">Then it mostly stops reading. In the real data, about 13 of 100 training reviews contain a rating. We added ratings to more of them and trained DistilBERT again.</p>
+  </div>
+  <div>
+    <p class="axis">Right answers on reviews without a rating, by how many training reviews had one</p>
+    <div class="chart" id="injected" role="img" aria-label="None 93.3%, about 13% 93.3%, half 92.6%, all 63.7%. Guessing gives 50%."></div>
+    <p>With ratings everywhere, it falls to 64% on average, and its three runs lie between 50% and 77%. The dashed line is guessing.</p>
+  </div>
 </section>
 
-<section aria-labelledby="inject">
-  <h2 id="inject">With a rating in every review, the model stops reading</h2>
-  <p>Only about 13 of 100 training reviews contain a rating. So we added ratings to more of them and trained DistilBERT again. The bars show its correct answers on reviews without a rating.</p>
-  <div class="chart" id="injected" role="img" aria-label="Correct answers by share of training reviews with a rating. None 93.3%, about 13% 93.3%, half 92.6%, all 63.7%."></div>
-  <p>With ratings in half of the reviews it still works. With ratings in all of them it falls to 64% on average, and its three runs lie between 50% and 77%. Guessing would give 50%.</p>
-</section>
-
-<section aria-labelledby="how">
-  <h2 id="how">How we did it</h2>
+<section class="wide" id="method" aria-labelledby="how">
+  <h2 id="how">How we tested it</h2>
+  <p class="point">The only difference between A and B is what happens to the rating before training.</p>
+  <div class="versions">
+    <p><b>A reads</b><span>“Great music and a strong ending. <span class="ticket">9/10</span>”</span></p>
+    <p><b>B reads</b><span>“Great music and a strong ending. <s>9/10</s>”</span></p>
+  </div>
   <ol class="steps">
-    <li><b>Find the ratings.</b> Eleven text patterns find “7/10”, “3 stars”, “Rating: 7” and similar in 50,000 IMDb reviews.</li>
-    <li><b>Train everything twice.</b> Version A sees the text as written. Version B sees it with the ratings deleted. All other settings are the same.</li>
-    <li><b>Repeat.</b> Every model was trained three times with different random starts, so that luck does not decide.</li>
-    <li><b>Test fairly.</b> The main test uses only reviews without a rating, so neither version gets a hint.</li>
+    <li><b>Find</b> Eleven text patterns find ratings such as “7/10”, “3 stars” or “Rating: 7” in 50,000 IMDb reviews.</li>
+    <li><b>Train</b> RoBERTa and DistilBERT learn from A and from B, three times each, so that luck does not decide.</li>
+    <li><b>Test</b> The main test has only reviews without a rating, so no version gets a hint.</li>
   </ol>
   <details>
-    <summary>What these results do not show</summary>
-    <p>We tested English film reviews from one data set and two models. The patterns are strict, so a few unusual ratings stay in the text. The accuracy numbers are means of three runs; the intervals are in the results file.</p>
+    <summary>What this does not show</summary>
+    <p>We tested English film reviews from one data set, and two models. The patterns are strict, so a few unusual ratings stay in the text. All numbers are means of three runs; the intervals are in the <a href="https://github.com/NLPx-Team19/nlpx-team19-rating-shortcut/blob/master/results/main/summary.md">result tables</a>.</p>
   </details>
 </section>
 
-<footer>
-  <h2>Look closer</h2>
-  <ul>
-    <li><a href="demo/">The demo</a>: both models in your browser, with your own text (499 MB download, best on a computer)</li>
-    <li><a href="https://github.com/NLPx-Team19/nlpx-team19-rating-shortcut">Code and all predictions</a></li>
-    <li><a href="https://github.com/NLPx-Team19/nlpx-team19-rating-shortcut/blob/master/results/main/summary.md">All result tables</a></li>
-  </ul>
-  <p class="note">Data: Large Movie Review Dataset, Maas et al., ACL 2011. Claude (Anthropic) wrote much of the code and of this page; details are in the repository.</p>
-</footer>
+<section class="wide" aria-labelledby="try">
+  <h2 id="try">Try it yourself</h2>
+  <dl class="ways">
+    <div><dt>On a computer</dt><dd><a href="demo/">Open the demo</a><span>Six reviews work right away. For your own text, your browser downloads both models once (499 MB).</span></dd></div>
+    <div><dt>On a phone or small laptop</dt><dd><a href="https://live.team19.dev">Use our server</a><span>The same models, without a download. You have to ask for access first.</span></dd></div>
+    <div><dt>Without internet</dt><dd><a href="https://github.com/NLPx-Team19/nlpx-team19-rating-shortcut#quick-start">Run it yourself</a><span>One command starts this whole site on your computer. Only the first start needs internet.</span></dd></div>
+  </dl>
+</section>
 </main>
+
+<footer class="foot"><div class="wide">
+  <p>Team 19 · CSE 484/654 NLP · Fall 2026</p>
+  <p>Data: Large Movie Review Dataset, Maas et al., ACL 2011. <a href="https://github.com/NLPx-Team19/nlpx-team19-rating-shortcut#ai-use">AI use</a> · <a href="demo/licenses.txt">Licenses</a></p>
+</div></footer>
 </body>
 </html>
