@@ -7,7 +7,7 @@ engine=${ENGINE:-docker}
 cleanup() { "$engine" rm -f "$name" >/dev/null 2>&1 || true; [ -z "${bad:-}" ] || rm -rf "$bad"; }
 trap cleanup EXIT
 start() {
-  "$engine" run -d --name "$name" --read-only --cap-drop=ALL --security-opt no-new-privileges \
+  "$engine" run -d --name "$name" --read-only --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777 --cap-drop=ALL --security-opt no-new-privileges \
     --memory=2g --pids-limit=64 --cpus=2 -p "127.0.0.1:$port:8080" -v "$1:/models:ro${MOUNT:-}" \
     "$image" -listen 0.0.0.0:8080 -hosts "127.0.0.1:$port" >/dev/null
 }

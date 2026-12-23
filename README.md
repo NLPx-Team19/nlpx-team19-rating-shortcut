@@ -27,9 +27,11 @@ flowchart LR
 
 ## Quick start
 
-**No installation: [team19.dev/demo](https://team19.dev/demo/).** The models (499 MB) run in your browser. How: [`demo_web/`](demo_web/README.md).
+**No installation: [team19.dev/demo](https://team19.dev/demo/).** Six reviews work right away; for your own text, the models (499 MB) run in your browser. How: [`demo_web/`](demo_web/README.md).
 
-The same page from your own computer. Needs Python 3.11 or newer and git; on Windows, use Git Bash:
+**On a phone: [live.team19.dev](https://live.team19.dev).** The same models on our server, access on request. How: [`demo_server/`](demo_server/README.md).
+
+The browser version from your own computer. Needs Python 3.11 or newer and git; on Windows, use Git Bash:
 
 ```bash
 git clone https://github.com/NLPx-Team19/nlpx-team19-rating-shortcut && bash nlpx-team19-rating-shortcut/run.sh demo
