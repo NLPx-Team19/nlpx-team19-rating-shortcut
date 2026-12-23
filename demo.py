@@ -4,7 +4,7 @@
     python demo.py            # the same, if torch and transformers are already installed
 
 Model A = RoBERTa trained on reviews with ratings, B = the same reviews with ratings deleted (seed 1 of each)."""
-import argparse, hashlib, json, os, re, shutil, sys, threading, urllib.request, webbrowser, zipfile
+import argparse, hashlib, json, re, shutil, sys, threading, urllib.request, webbrowser, zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 

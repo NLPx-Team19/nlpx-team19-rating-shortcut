@@ -1,0 +1,61 @@
+# Every push and pull request: unit tests, the published tables recomputed from
+# the saved predictions, and the real demo on Linux, macOS and Windows.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Lint
+        run: |
+          pip install -q ruff==0.17.8
+          ruff check .
+          shellcheck run.sh run_main.sh download_data.sh
+      - name: Unit tests of the rating regexes
+        run: python tests/test_ratings.py
+      - name: Published tables match the saved predictions
+        run: bash run.sh check
+
+  demo:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Start the demo and ask it
+        run: |
+          bash run.sh demo --no-browser > demo.log 2>&1 &
+          python tests/smoke_demo.py || { tail -40 demo.log; exit 1; }

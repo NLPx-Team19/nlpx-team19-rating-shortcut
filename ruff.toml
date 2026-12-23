@@ -1,0 +1,4 @@
+# Errors only (unused names, undefined names, broken syntax), not style.
+target-version = "py311"
+[lint]
+select = ["F", "E9", "W605", "PLE"]

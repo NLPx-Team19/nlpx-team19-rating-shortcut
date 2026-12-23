@@ -1,8 +1,29 @@
-# Team 19 (NLPX) — Rating shortcut in IMDb sentiment: baselines
+# Do sentiment models read the review or just the rating?
 
-CSE 484/654 NLP, Fall 2026. Question: does training on IMDb reviews with explicit
-in-text ratings ("7/10", "8 out of 10", "***/****", "3 stars") deleted change accuracy
-on the test reviews that contain no such rating?
+[![CI](https://github.com/muhsinduysak1/nlpx-team19-rating-shortcut/actions/workflows/ci.yml/badge.svg)](https://github.com/muhsinduysak1/nlpx-team19-rating-shortcut/actions/workflows/ci.yml)
+
+Team 19, CSE 484/654 NLP, Fall 2026. Some IMDb reviews contain their own answer ("7/10", "3 stars"). We trained the same
+models with those ratings kept (**A**) and deleted (**B**) and compared them on 21,807 test reviews without a rating.
+
+**Deleting the ratings did not make the models better.** But a model that saw them does lean on them: when we turn 9/10
+into 1/10, RoBERTa A changes its answer in 29% of the 2,289 reviews with an x/10 rating, RoBERTa B in 0.6%.
+
+| Accuracy on rating-free reviews, 3 seeds | A, ratings kept | B, ratings deleted | B − A (95% CI) |
+|---|---|---|---|
+| DistilBERT | 93.27% | 93.27% | +0.01 [−0.10, +0.12], not a real difference |
+| RoBERTa | 95.36% | 95.24% | −0.13 [−0.24, −0.02], real but very small |
+
+```mermaid
+flowchart LR
+  R[50,000 IMDb reviews] --> X[ratings.py<br/>finds the ratings]
+  X -->|kept| A[Model A]
+  X -->|deleted| B[Model B]
+  X -->|reviews without a rating| T[Test set<br/>21,807 reviews]
+  A --> P[Predictions]
+  B --> P
+  T --> P
+  P --> S[Statistics, error analysis, demo]
+```
 
 ## Quick start
 
@@ -20,6 +41,22 @@ git clone https://github.com/muhsinduysak1/nlpx-team19-rating-shortcut && bash n
 
 The two demo models are in the [models-v1 release](https://github.com/muhsinduysak1/nlpx-team19-rating-shortcut/releases/tag/models-v1).
 `demo.py` downloads them once and checks their SHA-256.
+
+## Where things are
+
+| Path | What |
+|---|---|
+| `ratings.py`, `tests/test_ratings.py` | finding and deleting ratings, with tests |
+| `run_baseline.py` | TF-IDF baselines |
+| `train_main.py`, `train_inject.py` | DistilBERT and RoBERTa runs; the rating-injection ablation |
+| `analyze_main.py`, `analyze_inject.py` | statistics |
+| `results/main/summary.md`, `results/inject/summary.md` | final tables |
+| `results/main/*_test_preds.jsonl` | one prediction per test review and run |
+| `annotations/` | error categories |
+| `demo.py`, `demo_page/` | the demo |
+
+Every push runs the unit tests, recomputes the final tables from the saved predictions, and starts the demo on Linux,
+macOS and Windows.
 
 ## Baselines
 

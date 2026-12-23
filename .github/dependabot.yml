@@ -1,0 +1,13 @@
+# Keeps the pinned actions up to date. Python packages stay as they are:
+# the results were made with exactly those versions.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: ".github:"
+    groups:
+      actions:
+        patterns: ["*"]
