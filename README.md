@@ -158,7 +158,8 @@ they differ. Outputs in `results/main/`:
   `prob_pos_inverted` (x/10 turned into (10-x)/10) for rated reviews
 * `summary.md` (`analyze_main.py`): table, paired bootstrap for B-A, exact McNemar
 * `error_analysis_distilbert.md` (`sample_errors.py`, `error_compare.py`): 40 random DistilBERT-A errors next
-  to the 40 Word-A errors. **The categories are a draft written by Claude and still need a check by the team.**
+  to the 40 Word-A errors. Claude proposed the categories of both samples; team members
+  checked them.
 
 `train_inject.py` is the rating-injection ablation: true star ratings from the original archive are added to
 50% or 100% of the training and dev reviews (0% = condition B, about 13% = condition A).
@@ -191,4 +192,4 @@ authors ask to cite the paper. HF card lists licence "other".
 ## AI use
 
 We used Claude (Anthropic) as an assistant under the team's protocol. It wrote and ran most of the scripts (baselines,
-training, ablation, statistics, demo) and drafted the error categories. All numbers come from our own runs.
+training, ablation, statistics, demo) and proposed the error categories; team members checked them. All numbers come from our own runs.

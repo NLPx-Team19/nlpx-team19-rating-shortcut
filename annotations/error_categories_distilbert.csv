@@ -2,7 +2,7 @@ n,id,category,note,example
 1,test_00032,mixed,"'kinda enjoyable', 'it was OK tho', but 'Don't WATCH IT' near the end",
 2,test_00344,sarcasm,"'Imagine a world where...'; 'I liked it. :)' after calling it excrement",1
 3,test_00540,mixed,"praises the actors, criticises directing and editing",
-4,test_00736,comparison,"judged against the novel ('Hollywood to ever make justice to the book')",1
+4,test_00736,mixed,"praises Ustinov, 'reasonably good epic' if the book is forgotten; verdict 'no way to say much good in this film'",
 5,test_00887,sarcasm,"joking post by the co-composer: 'It still bombed. Bring it on.'",
 6,test_01769,mixed,"liked seasons 1-3, long list of complaints about later ones, ends on praise",
 7,test_02005,sarcasm,"'taking off my fingernails with sandpaper' more useful than watching",
@@ -12,17 +12,17 @@ n,id,category,note,example
 11,test_05988,mixed,"praises cast, sets, costumes; verdict 'a big miss'",
 12,test_06245,contradicts,"'you will like Killshot', 'worth a 3-4 dollar rental'; gold neg",
 13,test_06836,mixed,"praises actors and early seasons; disappointed by the current one",
-14,test_06860,comparison,"long praise of the 1973 original, the remake is worse in every point",
+14,test_06860,comparison,"long praise of the 1973 original; the 1997 remake is criticised point by point",1
 15,test_08732,mixed,"lists good performances in 'one bad movie'",1
-16,test_09354,nonfilm,"facts and anecdotes about the director",
-17,test_10958,hedged,"'nice little romance, but hardly more than that'",1
-18,test_11270,plot,"plot retelling with mild irony; no clear verdict",
+16,test_09354,mixed,"'script looked like a child wrote it' but gore 'well done' and 'it's a classic'; mostly facts about the director",
+17,test_10958,contradicts,"lead actress 'outstanding', 'Recommended for fans'; only mild criticism ('hardly more than that'); gold neg",
+18,test_11270,sarcasm,"ironic asides ('It must be true! Whatever', 'Which is why flashbacks were invented, of course'); no open verdict",
 19,test_11326,nonfilm,"pride in the 45th Division, wish for a DVD",
 20,test_12371,mixed,"'compelling' subject, but forced conflict and continuity errors",
 21,test_12541,nonfilm,"writes about alcohol and drug abuse in society",
 22,test_12969,contradicts,"'irrational plot, and very poor writing'; gold pos",
 23,test_13022,mixed,"enjoyed the acting; long complaints about the ending",
-24,test_14154,hedged,"'Enjoyable because of my upbringing, not sure it'd work for most people'",
+24,test_14154,hedged,"'Enjoyable because of my upbringing, not sure it'd work for most people'",1
 25,test_14955,plot,"grim story (prison, brutality) in a positive review",
 26,test_14974,plot,"episode summary; verdict only 'decent offering'",
 27,test_15327,mixed,"'entertaining' and 'quite boring' in the same review",

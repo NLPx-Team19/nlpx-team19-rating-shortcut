@@ -1,20 +1,20 @@
 # Error analysis: DistilBERT condition A, seed 1, vs word TF-IDF condition A (rating-free test set)
 
-**DRAFT categories: assigned by Claude after reading each review in full, one primary category each; a team member must check them.**
+DistilBERT categories: proposed by Claude, one primary category per review with a reason; all 40 checked and confirmed by Çağla Şener on 2026-12-23. Word-A categories: Claude's first pass from mid-project, checked by Muhsin Lütfü Duysak.
 
 DistilBERT makes 1455 errors, Word-A 2090. Both are wrong on 759; DistilBERT fixes 1331 Word-A errors and makes 696 new ones.
 Of the 40 sampled Word-A errors, DistilBERT gets 26 right.
 
 | category | Word-A (40) | DistilBERT-A (40) | example from DistilBERT |
 |---|---|---|---|
-| Mixed review: praise and criticism of parts, overall verdict lost | 9 | 14 | test_08732, gold neg: lists good performances in 'one bad movie' |
-| Plot/content description dominates (sentiment words describe the story) | 6 | 6 | test_22397, gold pos: graphic death scenes described at length by a fan; same review as in the Word-A sample |
-| Sentiment aimed at a non-film target (real person, TV channel, other reviewer, extra) | 6 | 4 | test_21498, gold pos: argues with people who are offended |
-| Hedged / understated sentiment, few polar words | 3 | 4 | test_10958, gold neg: 'nice little romance, but hardly more than that' |
-| Text contradicts gold label (likely borderline rating or label noise) | 3 | 4 | test_03784, gold neg: text only recommends the film; gold neg |
+| Mixed review: praise and criticism of parts, overall verdict lost | 9 | 16 | test_08732, gold neg: lists good performances in 'one bad movie' |
+| Plot/content description dominates (sentiment words describe the story) | 6 | 5 | test_22397, gold pos: graphic death scenes described at length by a fan; same review as in the Word-A sample |
+| Text contradicts gold label (likely borderline rating or label noise) | 3 | 5 | test_03784, gold neg: text only recommends the film; gold neg |
+| Sarcasm / ironic humour | 2 | 4 | test_00344, gold neg: 'Imagine a world where...'; 'I liked it. :)' after calling it excrement |
+| Sentiment aimed at a non-film target (real person, TV channel, other reviewer, extra) | 6 | 3 | test_21498, gold pos: argues with people who are offended |
 | 'So bad it's good': negative words used as praise | 3 | 3 | test_20703, gold pos: 'It may be crap, but is definitely good crap' |
-| Sarcasm / ironic humour | 2 | 3 | test_00344, gold neg: 'Imagine a world where...'; 'I liked it. :)' after calling it excrement |
-| Comparison to other films/episodes | 4 | 2 | test_00736, gold neg: judged against the novel ('Hollywood to ever make justice to the book') |
+| Hedged / understated sentiment, few polar words | 3 | 3 | test_14154, gold pos: 'Enjoyable because of my upbringing, not sure it'd work for most people' |
+| Comparison to other films/episodes | 4 | 1 | test_06860, gold neg: long praise of the 1973 original; the 1997 remake is criticised point by point |
 | Contrast turn: long praise, then negative verdict ('Well, bad.', 'However') | 3 | 0 | - |
 | Negation ('a good horror flick this is not') | 1 | 0 | - |
 
@@ -26,7 +26,7 @@ Ratings the regexes missed in this sample: test_23120 ('Overall: B-'), test_0218
 | 1 | test_00032 | neg | 0.52 | 390 | yes | mixed | 'kinda enjoyable', 'it was OK tho', but 'Don't WATCH IT' near the end |
 | 2 | test_00344 | neg | 0.98 | 151 | yes | sarcasm | 'Imagine a world where...'; 'I liked it. :)' after calling it excrement |
 | 3 | test_00540 | neg | 0.69 | 172 | no | mixed | praises the actors, criticises directing and editing |
-| 4 | test_00736 | neg | 0.88 | 150 | no | comparison | judged against the novel ('Hollywood to ever make justice to the book') |
+| 4 | test_00736 | neg | 0.88 | 150 | no | mixed | praises Ustinov, 'reasonably good epic' if the book is forgotten; verdict 'no way to say much good in this film' |
 | 5 | test_00887 | neg | 0.99 | 135 | yes | sarcasm | joking post by the co-composer: 'It still bombed. Bring it on.' |
 | 6 | test_01769 | neg | 0.95 | 252 | no | mixed | liked seasons 1-3, long list of complaints about later ones, ends on praise |
 | 7 | test_02005 | neg | 0.51 | 139 | no | sarcasm | 'taking off my fingernails with sandpaper' more useful than watching |
@@ -36,11 +36,11 @@ Ratings the regexes missed in this sample: test_23120 ('Overall: B-'), test_0218
 | 11 | test_05988 | neg | 0.61 | 260 | no | mixed | praises cast, sets, costumes; verdict 'a big miss' |
 | 12 | test_06245 | neg | 1.00 | 404 | yes | contradicts | 'you will like Killshot', 'worth a 3-4 dollar rental'; gold neg |
 | 13 | test_06836 | neg | 0.85 | 370 | no | mixed | praises actors and early seasons; disappointed by the current one |
-| 14 | test_06860 | neg | 0.99 | 677 | no | comparison | long praise of the 1973 original, the remake is worse in every point |
+| 14 | test_06860 | neg | 0.99 | 677 | no | comparison | long praise of the 1973 original; the 1997 remake is criticised point by point |
 | 15 | test_08732 | neg | 0.98 | 137 | no | mixed | lists good performances in 'one bad movie' |
-| 16 | test_09354 | neg | 0.95 | 167 | yes | nonfilm | facts and anecdotes about the director |
-| 17 | test_10958 | neg | 0.97 | 172 | yes | hedged | 'nice little romance, but hardly more than that' |
-| 18 | test_11270 | neg | 0.85 | 147 | yes | plot | plot retelling with mild irony; no clear verdict |
+| 16 | test_09354 | neg | 0.95 | 167 | yes | mixed | 'script looked like a child wrote it' but gore 'well done' and 'it's a classic'; mostly facts about the director |
+| 17 | test_10958 | neg | 0.97 | 172 | yes | contradicts | lead actress 'outstanding', 'Recommended for fans'; only mild criticism ('hardly more than that'); gold neg |
+| 18 | test_11270 | neg | 0.85 | 147 | yes | sarcasm | ironic asides ('It must be true! Whatever', 'Which is why flashbacks were invented, of course'); no open verdict |
 | 19 | test_11326 | neg | 0.99 | 150 | yes | nonfilm | pride in the 45th Division, wish for a DVD |
 | 20 | test_12371 | neg | 0.99 | 183 | yes | mixed | 'compelling' subject, but forced conflict and continuity errors |
 | 21 | test_12541 | pos | 0.01 | 137 | no | nonfilm | writes about alcohol and drug abuse in society |
