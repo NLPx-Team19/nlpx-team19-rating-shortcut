@@ -7,3 +7,8 @@ models/*/model.safetensors
 models/*/vocab.txt
 .DS_Store
 pilot_mac.log
+.venv-*/
+models/roberta_*/
+models/*.part
+rerun/
+rerun.new/

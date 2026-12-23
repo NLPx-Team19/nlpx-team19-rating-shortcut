@@ -4,7 +4,24 @@ CSE 484/654 NLP, Fall 2026. Question: does training on IMDb reviews with explici
 in-text ratings ("7/10", "8 out of 10", "***/****", "3 stars") deleted change accuracy
 on the test reviews that contain no such rating?
 
-## One command
+## Quick start
+
+Needs Python 3.11 or newer and git. On Windows, use Git Bash. This opens the demo in your browser:
+
+```bash
+git clone https://github.com/muhsinduysak1/nlpx-team19-rating-shortcut && bash nlpx-team19-rating-shortcut/run.sh demo
+```
+
+| Command (inside the folder) | What you get | Needs |
+|---|---|---|
+| `bash run.sh demo` | the demo page, with both RoBERTa models | CPU; downloads about 1 GB the first time |
+| `bash run.sh check` | our final tables, recomputed from the saved predictions and compared | CPU |
+| `bash run.sh train` | all 18 models trained again, in `rerun/`; our results stay as they are | one GPU with 6 GB or more, about 4.5 h on a T4 |
+
+The two demo models are in the [models-v1 release](https://github.com/muhsinduysak1/nlpx-team19-rating-shortcut/releases/tag/models-v1).
+`demo.py` downloads them once and checks their SHA-256.
+
+## Baselines
 
 ```bash
 pip install -r requirements.txt
@@ -84,7 +101,7 @@ The main runs use `train_main.py` with the same pipeline at full size (see below
 
 ```bash
 pip install -r requirements-gpu.txt
-bash run_main.sh        # one GPU with >= 6 GB, about 4.5 h on a T4; finished runs are skipped
+bash run_main.sh        # one GPU with >= 6 GB, about 4.5 h on a T4; skips our finished runs, "bash run.sh train" repeats them
 ```
 
 `train_main.py` fine-tunes `distilbert-base-uncased` and `roberta-base` on conditions A and B with the
@@ -108,9 +125,9 @@ Runs are seeded but not bit-for-bit deterministic on a GPU. All reported runs us
 
 ## Demo
 
-`python demo.py --models models --name roberta` serves http://127.0.0.1:8019 offline on the CPU. It needs the
-seed-1 weights that `train_main.py` saves to `models/roberta_A` and `models/roberta_B` (not committed). The
-example reviews were chosen because model A flips on them; the page says so and shows the overall rates.
+`bash run.sh demo` serves http://127.0.0.1:8019 on your own computer, using only the CPU. After the first start it works
+without internet. Type a review or take one of the six examples, add a rating with the slider and see which model changes
+its answer. The examples were chosen because model A flips on them; the page says so and shows the overall rates.
 
 ## Outputs
 
