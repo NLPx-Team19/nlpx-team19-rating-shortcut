@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="light dark">
 <title>Does a rating change the answer? Team 19</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/style.css">
-<script src="/app.js" defer></script>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" type="module"></script>
 </head>
 <body>
 <main>
@@ -31,7 +31,18 @@
   <div class="ticks" id="ticks" aria-hidden="true"></div>
 </div>
 
-<section id="models" aria-label="Answers">
+<section id="setup" hidden>
+  <h2>First, get the two models</h2>
+  <p>They run on your own device. Your review is never sent anywhere.</p>
+  <div class="choices">
+    <button id="download" class="main">Download the models (499 MB)</button>
+    <button id="pick">Use my own files</button>
+    <input type="file" id="files" accept=".onnx,.bin" multiple hidden>
+  </div>
+  <progress id="progress" max="1" value="0" hidden></progress>
+</section>
+
+<section id="models" aria-label="Answers" hidden>
   <div class="model" id="A">
     <h2>Model A</h2><p class="how">trained with the ratings</p>
     <div class="track"><i class="pull"></i><i class="was"></i><i class="now"></i></div>
@@ -47,10 +58,13 @@
 
 <details>
   <summary>How to read this</summary>
+  <p><a href="https://team19.dev/">What this project found</a></p>
   <p>The dot is the answer now. The ring is the answer without a rating. Left is negative, right is positive.</p>
   <p id="rates"></p>
   <p>The models always answer, even if the text is not a film review. Very long reviews are shortened in the middle.</p>
-  <p>Everything runs on this computer. What you type is not saved.</p>
+  <p>These are the RoBERTa models from our report (seed 1), not smaller copies. They need about 2 GB of free memory, so a computer works better than a phone.</p>
+  <p>Your browser keeps the models for the next visit. <button id="forget" class="link">Delete them</button></p>
+  <p>Own files: two RoBERTa sentiment models in ONNX format, with input <code>ids</code> and output <code>positive</code>. The first is shown as model A, the second as model B, in order of file name.</p>
 </details>
 </main>
 </body>

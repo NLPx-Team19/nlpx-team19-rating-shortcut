@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One command for everything. Needs Python 3.11 or newer; packages go into .venv-* here, not into your system.
-#   bash run.sh demo     open the demo in your browser (CPU, downloads about 1 GB the first time)
+#   bash run.sh demo     open the demo in your browser, the same as team19.dev/demo (downloads 535 MB the first time)
 #   bash run.sh check    recompute our final tables from the saved predictions and compare (CPU, a few minutes)
 #   bash run.sh train    train all 18 models again in rerun/ (one GPU with 6 GB or more, about 4.5 h on a T4)
 set -euo pipefail
@@ -23,10 +23,7 @@ venv() { # venv NAME pip-arguments...: made once, again if it did not finish
 case "${1:-}" in
 demo)
   shift
-  extra=(); [ "$(uname -s)" = Linux ] && extra=(--extra-index-url https://download.pytorch.org/whl/cpu)
-  torch=torch; [ "$(uname -s)" = Linux ] && torch="torch==2.14.1+cpu"
-  venv demo ${extra[@]+"${extra[@]}"} "$torch" transformers==5.24.1
-  exec python demo.py "$@" ;;
+  exec "$PY" demo.py "$@" ;;
 check)
   venv check -r requirements.txt
   before=$(cat results/main/summary.md results/inject/summary.md)

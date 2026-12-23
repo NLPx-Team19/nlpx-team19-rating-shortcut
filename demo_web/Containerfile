@@ -1,0 +1,15 @@
+# A static page, its small file server and the browser runtime. From scratch: nothing else inside.
+# The two model files are data, mounted read-only at /models and checked at start.
+FROM docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
+WORKDIR /src
+COPY go.mod main.go models.sha256 ./
+COPY ui ui
+ADD --checksum=sha256:bdccdb9fbb9ab537247c0c734e9b1d2b1b338b4f2a09faa58f0dc1cfa27c312c https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.1.tgz /ort.tgz
+RUN mkdir -p ui/ort && cd ui/ort && rm -f * && tar xzf /ort.tgz --strip-components=2 \
+      package/dist/ort.wasm.min.mjs package/dist/ort-wasm-simd-threaded.mjs package/dist/ort-wasm-simd-threaded.wasm
+RUN CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w -buildid=" -o /ratingpage .
+
+FROM scratch
+COPY --from=build --chmod=0555 /ratingpage /ratingpage
+USER 65532:65532
+ENTRYPOINT ["/ratingpage"]

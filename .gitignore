@@ -12,3 +12,8 @@ models/roberta_*/
 models/*.part
 rerun/
 rerun.new/
+
+demo_web/ui/ort/
+models/web/
+.site-*/
+_site/

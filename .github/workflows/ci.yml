@@ -41,6 +41,35 @@ jobs:
       - name: Published tables match the saved predictions
         run: bash run.sh check
 
+  demo_web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: demo_web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.5"
+          cache: false
+      - name: Format, vet, tests
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test -race ./...
+      - name: Known vulnerabilities
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...
+      - name: The image builds and answers
+        run: |
+          docker build -q -t demo-web .
+          docker run -d --name web --read-only --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8080:8080 demo-web -listen 0.0.0.0:8080
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/healthz
+          curl -fsS -o /dev/null http://127.0.0.1:8080/ort/ort-wasm-simd-threaded.wasm
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:8080/)" = 421
+
   demo:
     strategy:
       fail-fast: false
@@ -55,7 +84,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - name: Start the demo and ask it
+      - name: Browser for the test
+        run: |
+          pip install -q playwright==1.58.0
+          python -m playwright install chromium
+      - name: Start the demo and use it in a real browser
         run: |
           bash run.sh demo --no-browser > demo.log 2>&1 &
           python tests/smoke_demo.py || { tail -40 demo.log; exit 1; }

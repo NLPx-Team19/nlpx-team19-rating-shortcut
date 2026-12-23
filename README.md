@@ -1,6 +1,6 @@
 # Do sentiment models read the review or just the rating?
 
-[![CI](https://github.com/muhsinduysak1/nlpx-team19-rating-shortcut/actions/workflows/ci.yml/badge.svg)](https://github.com/muhsinduysak1/nlpx-team19-rating-shortcut/actions/workflows/ci.yml)
+[![CI](https://github.com/NLPx-Team19/nlpx-team19-rating-shortcut/actions/workflows/ci.yml/badge.svg)](https://github.com/NLPx-Team19/nlpx-team19-rating-shortcut/actions/workflows/ci.yml)
 
 Team 19, CSE 484/654 NLP, Fall 2026. Some IMDb reviews contain their own answer ("7/10", "3 stars"). We trained the same
 models with those ratings kept (**A**) and deleted (**B**) and compared them on 21,807 test reviews without a rating.
@@ -27,20 +27,22 @@ flowchart LR
 
 ## Quick start
 
-Needs Python 3.11 or newer and git. On Windows, use Git Bash. This opens the demo in your browser:
+**No installation: [team19.dev/demo](https://team19.dev/demo/).** The models (499 MB) run in your browser. How: [`demo_web/`](demo_web/README.md).
+
+The same page from your own computer. Needs Python 3.11 or newer and git; on Windows, use Git Bash:
 
 ```bash
-git clone https://github.com/muhsinduysak1/nlpx-team19-rating-shortcut && bash nlpx-team19-rating-shortcut/run.sh demo
+git clone https://github.com/NLPx-Team19/nlpx-team19-rating-shortcut && bash nlpx-team19-rating-shortcut/run.sh demo
 ```
 
 | Command (inside the folder) | What you get | Needs |
 |---|---|---|
-| `bash run.sh demo` | the demo page, with both RoBERTa models | CPU; downloads about 1 GB the first time |
+| `bash run.sh demo` | the same page and models as team19.dev, from your computer | a browser and about 2.5 GB of free memory; downloads 535 MB the first time |
 | `bash run.sh check` | our final tables, recomputed from the saved predictions and compared | CPU |
 | `bash run.sh train` | all 18 models trained again, in `rerun/`; our results stay as they are | one GPU with 6 GB or more, about 4.5 h on a T4 |
 
-The two demo models are in the [models-v1 release](https://github.com/muhsinduysak1/nlpx-team19-rating-shortcut/releases/tag/models-v1).
-`demo.py` downloads them once and checks their SHA-256.
+The two demo models are RoBERTa A and B, seed 1. The [models-web-v1](https://github.com/NLPx-Team19/nlpx-team19-rating-shortcut/releases/tag/models-web-v1)
+release has them for the browser, [models-v1](https://github.com/NLPx-Team19/nlpx-team19-rating-shortcut/releases/tag/models-v1) has the same weights for Python.
 
 ## Where things are
 
@@ -53,7 +55,9 @@ The two demo models are in the [models-v1 release](https://github.com/muhsinduys
 | `results/main/summary.md`, `results/inject/summary.md` | final tables |
 | `results/main/*_test_preds.jsonl` | one prediction per test review and run |
 | `annotations/` | error categories |
-| `demo.py`, `demo_page/` | the demo |
+| `demo_web/` | the demo; both models run in the browser |
+| `site/` | the project page, [team19.dev](https://team19.dev) |
+| `demo.py` | puts page, demo and models together, for GitHub Pages and for `run.sh demo` |
 
 Every push runs the unit tests, recomputes the final tables from the saved predictions, and starts the demo on Linux,
 macOS and Windows.
@@ -162,8 +166,7 @@ Runs are seeded but not bit-for-bit deterministic on a GPU. All reported runs us
 
 ## Demo
 
-`bash run.sh demo` serves http://127.0.0.1:8019 on your own computer, using only the CPU. After the first start it works
-without internet. Type a review or take one of the six examples, add a rating with the slider and see which model changes
+`bash run.sh demo` serves http://127.0.0.1:8019/demo/ on your own computer. After the first start it works without internet. Type a review or take one of the six examples, add a rating with the slider and see which model changes
 its answer. The examples were chosen because model A flips on them; the page says so and shows the overall rates.
 
 ## Outputs

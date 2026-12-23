@@ -1,0 +1,15 @@
+name: demo
+description: Team 19 class demo. A static page; both models run in the visitor's browser and no review is ever sent.
+image: ghcr.io/nlpx-team19/demo-web@sha256:DIGEST
+args: [-listen, '0.0.0.0:8080', -hosts, demo.team19.dev]
+user: '65532:65532'
+read-only: true
+port: 8080
+web: demo.team19.dev public
+# The two models (499 MB), copied in once and checked against models.sha256 at every start.
+data: /models temp
+health: /healthz
+memory: 128M
+cpu: 100
+tasks: 256
+bandwidth: 40M
