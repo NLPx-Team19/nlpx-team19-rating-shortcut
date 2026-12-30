@@ -7,7 +7,7 @@ COPY go.mod *.go ./
 COPY ui ui
 RUN CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w -buildid=" -o /ratingdemo .
 
-FROM docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534 AS python
+FROM docker.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS python
 COPY image/requirements.txt /
 RUN pip install --no-cache-dir --no-compile --require-hashes --only-binary :all: --root-user-action=ignore \
       --extra-index-url https://download.pytorch.org/whl/cpu -r /requirements.txt && \
